@@ -1,0 +1,100 @@
+openapi: "3.0.0"
+info:
+  title: Paywize Merchant Service
+  version: "1.0.0"
+  description: API for managing Merchant Onboarding and Admin Approval
+
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+
+paths:
+  # --- PUBLIC ROUTES ---
+  /merchants/onboard:
+    post:
+      summary: Submit a new merchant application
+      operationId: onboardMerchant
+      tags:
+        - Public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingRequest'
+      responses:
+        '201':
+          description: Application submitted successfully
+        '400':
+          description: Invalid input data
+
+  # --- ADMIN ROUTES ---
+  /admin/merchants/{merchant_id}/status:
+    patch:
+      summary: Update merchant status (Admin only)
+      operationId: updateMerchantStatus
+      tags:
+        - Admin
+      parameters:
+        - name: merchant_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatedStatusRequest'
+      responses:
+        '200':
+          description: Status updated successfully
+        '404':
+          description: Merchant not found
+
+components:
+  schemas:
+    # 1. The Request to join the platform
+    OnboardingRequest:
+      type: object
+      required:
+        - email
+        - merchant_name
+        - phone_number
+      properties:
+        email:
+          type: string
+          format: email
+        merchant_name:
+          type: string
+        phone_number:
+          type: string
+        business_details:
+          $ref: '#/components/schemas/BusinessDetails'
+
+    # 2. The Admin's Control Panel Request
+    UpdatedStatusRequest:
+      type: object
+      properties:
+        merchant_onboarding_status:
+          type: string
+          enum: [onboarding_not_started, verification_pending, approval_pending, active, rejected]
+        gst_status:
+          type: string
+          enum: [pending, submitted, approved, rejected]
+        account_details_status:
+          type: string
+          enum: [pending, submitted, approved, rejected]
+
+    # 3. Helper Objects
+    BusinessDetails:
+      type: object
+      properties:
+        business_type:
+          type: string
+          example: "sole_proprietorship"
+        gst_number:
+          type: string
+          example: "22AAAAA0000A1Z5"

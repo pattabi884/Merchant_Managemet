@@ -1,0 +1,11 @@
+version: "2"
+sql:
+  - schema: "sqlc/schemas"
+    queries: "sqlc/queries"
+    engine: "postgresql"
+    gen:
+      go:
+        package: "generated"
+        out: "internal/adapters/outgoing/postgres/generated"
+        sql_package: "pgx/v5"    # This does the heavy lifting
+        emit_json_tags: true
